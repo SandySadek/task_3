@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uber Fare Predictor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>🚕 Uber Fare Predictor</h1>
+      <p class="subtitle">Enter trip details to get a predicted fare (Task 3 - Model Deployment)</p>
+    </header>
+
+    {% if error %}
+      <div class="banner banner-error">
+        <strong>Please fix the following:</strong> {{ error }}
+      </div>
+    {% endif %}
+
+    {% if prediction is not none %}
+      <div class="banner banner-success">
+        <div class="result-label">Predicted Fare</div>
+        <div class="result-value">${{ prediction }}</div>
+      </div>
+    {% endif %}
+
+    <form method="POST" class="card" novalidate>
+      <div class="grid">
+
+        <fieldset>
+          <legend>Pickup location</legend>
+          <label>Pickup latitude (°)
+            <input type="number" step="any" min="-90" max="90" name="pickup_latitude"
+                   placeholder="e.g. 40.7128" required
+                   value="{{ form_values.get('pickup_latitude', '') }}">
+          </label>
+          <label>Pickup longitude (°)
+            <input type="number" step="any" min="-180" max="180" name="pickup_longitude"
+                   placeholder="e.g. -74.0060" required
+                   value="{{ form_values.get('pickup_longitude', '') }}">
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Dropoff location</legend>
+          <label>Dropoff latitude (°)
+            <input type="number" step="any" min="-90" max="90" name="dropoff_latitude"
+                   placeholder="e.g. 40.7484" required
+                   value="{{ form_values.get('dropoff_latitude', '') }}">
+          </label>
+          <label>Dropoff longitude (°)
+            <input type="number" step="any" min="-180" max="180" name="dropoff_longitude"
+                   placeholder="e.g. -73.9857" required
+                   value="{{ form_values.get('dropoff_longitude', '') }}">
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Trip info</legend>
+          <label>Pickup date &amp; time
+            <input type="datetime-local" name="pickup_datetime" required
+                   value="{{ form_values.get('pickup_datetime', '') }}">
+          </label>
+          <label>Passenger count
+            <input type="number" min="1" max="6" step="1" name="passenger_count"
+                   placeholder="e.g. 1" required
+                   value="{{ form_values.get('passenger_count', 1) }}">
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Conditions</legend>
+          <label>Car condition
+            <select name="car_condition" required>
+              <option value="" disabled {% if not form_values.get('car_condition') %}selected{% endif %}>Select...</option>
+              {% for opt in car_options %}
+                <option value="{{ opt }}" {% if form_values.get('car_condition') == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Weather
+            <select name="weather" required>
+              <option value="" disabled {% if not form_values.get('weather') %}selected{% endif %}>Select...</option>
+              {% for opt in weather_options %}
+                <option value="{{ opt }}" {% if form_values.get('weather') == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Traffic condition
+            <select name="traffic_condition" required>
+              <option value="" disabled {% if not form_values.get('traffic_condition') %}selected{% endif %}>Select...</option>
+              {% for opt in traffic_options %}
+                <option value="{{ opt }}" {% if form_values.get('traffic_condition') == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </fieldset>
+
+      </div>
+
+      <button type="submit">Predict Fare</button>
+    </form>
+
+    <footer>
+      Model: Decision Tree Regressor (best of 4 models compared: Linear/Ridge/Lasso with
+      log-target transform vs Decision Tree) — loaded from
+      <code>fare_amount_best_model.joblib</code>
+    </footer>
+  </div>
+</body>
+</html>
